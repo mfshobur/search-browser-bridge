@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Search Browser Bridge",
+  "version": "1.0.0",
+  "description": "Local WebSocket bridge for controlling Search.app tabs and DOM in the background.",
+  "permissions": ["tabs", "scripting", "activeTab", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

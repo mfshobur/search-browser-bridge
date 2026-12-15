@@ -1,0 +1,21 @@
+{
+  "name": "search-browser-bridge",
+  "version": "1.0.0",
+  "description": "Control Search.app (WebKit) from LLM harnesses like agy and Claude Code via a Manifest V3 extension and local WebSocket bridge.",
+  "type": "module",
+  "bin": {
+    "search-ctl": "./scripts/search-ctl.mjs",
+    "search-bridge": "./scripts/search-bridge.mjs"
+  },
+  "files": [
+    "extension/",
+    "scripts/",
+    "SKILL.md",
+    "install.sh",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}
