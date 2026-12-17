@@ -15,18 +15,18 @@ node ~/.claude/skills/search-browser/scripts/search-ctl.mjs <command>
 
 ## Commands
 
-- `tabs` / `list`: Lists all non-private windows (`id`, `space`, `profile`) and their open tabs (`index`, `name`, `url`, `active`).
+- `status`: Prints bridge status (`{"bridge":"http://127.0.0.1:9224","connected":true|false}`).
+- `tabs` / `list`: Lists open windows/tabs (`id`, `windowId`, `active`, `title`, `url` via bridge; falls back to JXA when disconnected).
 - `profiles`: Lists all profiles (`id`, `name`) and the `currentProfile`.
 - `profile <name-or-id>`: Switches the front window's `currentProfile`.
-- `open <url>`: Opens `<url>` in `Search.app` as a new tab (`open -a Search <url>`).
-- `nav <url>`: Navigates the currently active tab to `<url>` via `Cmd+L`.
-- `type <text> [--enter]`: Types `<text>` into the focused element in `Search.app` (optionally pressing Return).
-- `key <name>`: Sends a key (`return`, `tab`, `space`, `escape`, `up`, `down`, `left`, `right`, or a character) to `Search.app`.
-- `click <x> <y>`: Clicks at screen coordinates `(x, y)` in `Search.app` via `System Events`.
-- `shot [file]`: Activates `Search.app` and captures a screenshot to `[file]` (or a temporary PNG path).
+- `open <url> [--new]`: Opens `<url>` in `Search.app` in the background via bridge (or activates `Search.app` when disconnected or `--front`).
+- `nav <url> [tabId]`: Navigates a tab in the background via bridge (or front tab via `Cmd+L` when disconnected or `--front`).
+- `eval <js> [tabId]`: Evaluates JavaScript in a tab silently via bridge.
+- `type <text> [--enter] [--tab <tabId>] [--front]`: Types into the active editable element silently via bridge (or foreground `System Events` with `--front` or when disconnected).
+- `key <name> [tabId] [--front]`: Sends a key (`return`, `tab`, `space`, `escape`, `up`, `down`, `left`, `right`, or a character) silently via bridge.
+- `click <selector|x y> [tabId] [--front]`: Clicks a DOM element by CSS selector or viewport `(x, y)` silently via bridge (or screen `(x, y)` via `CGEvent` with `--front` or when disconnected).
+- `shot [file] [--front]`: Captures the `Search.app` window silently in the background via `screencapture -l <windowId>` (use `--front` to activate `Search.app` first).
 
 ## Capabilities and Limits
 
-`Search.app` is WebKit-based and its `Search.sdef` dictionary is read-only for tabs and windows (aside from setting `current profile`). Unlike Chromium browsers with CDP:
-- It does **not** expose a `--remote-debugging-port` or CDP endpoint.
-- It does **not** support `do JavaScript`, DOM inspection, or programmatic tab-closing via AppleScript.
+`Search.app` is WebKit-based and its `Search.sdef` dictionary is read-only for tabs and windows (aside from setting `current profile`). Without the local WebSocket extension bridge connected, `type`, `key`, and `click` fall back to foreground UI automation (`System Events` / `CGEvent`). When the bridge is running (`search-ctl.mjs status`), DOM commands and `shot` operate in the background without activating `Search.app`.
